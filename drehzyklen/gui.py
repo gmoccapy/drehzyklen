@@ -51,6 +51,7 @@ from .cycles.finish import FinishContour  # noqa: E402
 from .cycles.merge import (MERGE_KEYS, contour_text, merged_values,  # noqa: E402
                            source_step)
 from .cycles.toolcheck import corner_radius_problems, usage_problems  # noqa: E402
+from .gcodehighlight import GCodeHighlighter  # noqa: E402
 from .geometry import ContourError  # noqa: E402
 from .variables import (STOCK_VARIABLE_HELP, STOCK_VARIABLES, VariableError,  # noqa: E402
                         Variables, definitions_text, is_expression, parse_definitions)
@@ -1086,8 +1087,7 @@ class ViewColumn:
         self.view = ViewArea(panel.machine)
         get("view_slot").pack_start(self.view, True, True, 0)
         self.gcode_view = get("gcode_view")
-        self.gcode_view.get_buffer().create_tag("current", background="#5a4a10",
-                                                foreground="#ffffff")
+        self.gcode_highlighter = GCodeHighlighter(self.gcode_view)
         message_scroller, self.message_label = message_area()
         get("message_slot").pack_start(message_scroller, True, True, 0)
 
@@ -1109,14 +1109,13 @@ class ViewColumn:
     def show_gcode(self, text, op_number=None):
         buffer = self.gcode_view.get_buffer()
         buffer.set_text(text)
+        self.gcode_highlighter.highlight_now()
         if op_number is None:
             return
         marker = f"(--- {op_number}: "
         for line_number, line in enumerate(text.splitlines()):
             if line.startswith(marker):
-                start = buffer.get_iter_at_line(line_number)
-                end = buffer.get_iter_at_line(line_number + 1)
-                buffer.apply_tag_by_name("current", start, end)
+                self.gcode_highlighter.mark_lines(line_number, line_number + 1)
                 GLib.idle_add(self.scroll_to_line, line_number)
                 break
 
@@ -2137,6 +2136,7 @@ class DrehzyklenPanel(Gtk.Box):
         content.pack_start(info, False, False, 4)
         text_view = Gtk.TextView(monospace=True)
         text_view.get_buffer().set_text(result.gcode)
+        text_view.highlighter = GCodeHighlighter(text_view)
         scroller = Gtk.ScrolledWindow()
         scroller.add(text_view)
         content.pack_start(scroller, True, True, 0)

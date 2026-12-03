@@ -129,6 +129,10 @@ Rohteil-Variablen `$StockDiameter`, `$StockInner`, `$StockStickout`, `$StockFace
   `CYCLES`), die Vorschau (`ViewArea`) und die Maschinendaten.
 - **Gezeichnete Symbole:** eine `GtkDrawingArea` mit dem Namen `icon:<key>` zeigt das Symbol aus
   `helpdraw.draw_icon` (folgt der Werkzeuglage vor/hinter der Drehmitte).
+- **G-Code-Farben** (`gcodehighlight.py`): `tokenize(zeile)` zerlegt eine Zeile ohne GTK in
+  (Anfang, Ende, Art); `GCodeHighlighter(text_view)` setzt daraus Tags, färbt nach Änderungen
+  verzögert neu und wählt die Farbtabelle nach der Grundfarbe des Themes (hell/dunkel).
+  `mark_lines()` hinterlegt den gewählten Schritt.
 - **Aussehen** in `data/drehzyklen.css`, eigene Regeln in `~/.config/drehzyklen/drehzyklen.css`.
 
 ## Wo ändere ich was?
@@ -142,5 +146,6 @@ Rohteil-Variablen `$StockDiameter`, `$StockInner`, `$StockStickout`, `$StockFace
 | Knöpfe/Leisten verschieben | `ui/drehzyklen.ui` mit Glade oder Cambalache |
 | Größen, Farben der Oberfläche | `data/drehzyklen.css` bzw. eigene `drehzyklen.css` |
 | neuer Text | `_("…")` im Code oder `translatable="yes"` in der .ui, dann `python3 scripts/update_translations.py`, `de.po`/`es.po` ergänzen |
+| G-Code-Farben | `PALETTES` in `gcodehighlight.py` |
 | Gewinde ergänzen | `data/threads.json` oder `~/.config/drehzyklen/threads.json` |
 | Tests | `python3 tests/test_core.py` |
