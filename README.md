@@ -296,6 +296,13 @@ Bei der Auswahl werden D, P, Zustellwinkel, **Kegel 1:16** und Z2 (Gewindelänge
 - Die **Schnittdaten** (Werkzeug, Drehzahl, Vorschübe, Zustellung, Aufmaße …) merkt sich jeder
   Zyklus getrennt für außen und innen, auch über einen Neustart hinweg (`settings.json`).
   „Werkzeug trotz Warnung freigeben“ wird bewusst nicht gemerkt.
+- **Farbiger G-Code:** Die G-Code-Ansicht, der Editor unter **Senden** und das Codefeld des
+  Schritts **G-Code** färben die Wörter wie LinuxCNC (`gcode.lang`): Bewegungen G0/G1/G2/G3/G33/G76
+  (fett blau), übrige G-Codes, Spindel und Programmhalt M3/M4/M5/M0/M30 (rot), Kühlung M7–M9,
+  Werkzeug T/M6, Koordinaten, F/S, weitere Adressen P/Q/D …, Satznummern, O-Wörter,
+  #-Parameter und Rechenfunktionen, Kommentare und Meldungen (MSG, DEBUG, PRINT). Im dunklen
+  Theme gilt eine eigene Farbtabelle; der gewählte Schritt bleibt hinterlegt. Die Farben stehen in
+  `PALETTES` in `drehzyklen/gcodehighlight.py`.
 
 ## Installation
 
@@ -387,6 +394,7 @@ drehzyklen/helpdraw.py       Parameterbilder und Symbole
 drehzyklen/tooldraw.py       Werkzeuggrafik
 drehzyklen/drawtext.py       Text in Grafiken (Ersatz für fehlende Zeichen)
 drehzyklen/widgets.py        GTK-Bausteine
+drehzyklen/gcodehighlight.py G-Code-Farben in Textfeldern (wie LinuxCNC gcode.lang)
 drehzyklen/gui.py            Oberfläche, App (Sprachwechsel durch Neuaufbau)
 drehzyklen/data/             threads.json, Programmsymbol drehzyklen.svg/.png
 scripts/update_translations.py   Übersetzungsdateien aktualisieren

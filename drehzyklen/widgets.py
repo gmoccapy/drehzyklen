@@ -29,6 +29,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from . import helpdraw, render, tooldraw  # noqa: E402
 from .cycles import INSIDE, OUTSIDE, P  # noqa: E402
+from .gcodehighlight import GCodeHighlighter  # noqa: E402
 from .geometry import ContourError, Row, parse_rows, rows_to_text  # noqa: E402
 from .i18n import N_, _  # noqa: E402
 from .machine import Machine  # noqa: E402
@@ -1236,6 +1237,7 @@ class ParamForm(Gtk.Grid):
             text_view.set_left_margin(4)
             text_view.get_buffer().set_text(str(param.default))
             text_view.get_buffer().connect("changed", self.on_widget_changed, param.key)
+            text_view.highlighter = GCodeHighlighter(text_view)
             scroller = Gtk.ScrolledWindow()
             scroller.set_shadow_type(Gtk.ShadowType.IN)
             scroller.set_min_content_height(150)

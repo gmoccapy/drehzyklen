@@ -888,6 +888,34 @@ def test_facing_as_part_of_one_contour():
     assert not result.errors, result.errors
 
 
+def test_gcode_highlighting_groups_words_like_linuxcnc():
+    from drehzyklen.gcodehighlight import tokenize
+
+    def kinds(line):
+        return [(line[start:end], kind) for start, end, kind in tokenize(line)]
+
+    assert kinds("N10 G0 X20.5 Z2 (approach)") == [
+        ("N10", "line_number"), ("G0", "motion"), ("X20.5", "coordinate"), ("Z2", "coordinate"),
+        ("(approach)", "comment")]
+    assert kinds("M3 S1200 M8 G96 M30") == [("M3", "spindle"), ("S1200", "feed"),
+                                            ("M8", "coolant"), ("G96", "modal"), ("M30", "stop")]
+    assert kinds("G1 X#<d> F0.2 ; rest") == [("G1", "motion"), ("X", "coordinate"),
+                                              ("#<d>", "variable"), ("F0.2", "feed"),
+                                              ("; rest", "comment")]
+    assert kinds("o100 if [#1 GT 2]") == [("o100 if", "flow"), ("#1", "variable"),
+                                          ("GT", "math")]
+    assert kinds("(MSG, check the tool)") == [("(MSG, check the tool)", "message")]
+    assert kinds("T0101 M6 G33.1 K1.5") == [("T0101", "tool"), ("M6", "tool"),
+                                            ("G33.1", "motion"), ("K1.5", "coordinate")]
+    # every line of the example program is split without overlaps
+    with open(os.path.join(os.path.dirname(__file__), "..", "beispiel.ngc")) as handle:
+        for line in handle:
+            end = 0
+            for start, stop, _kind in tokenize(line):
+                assert start >= end and stop > start
+                end = stop
+
+
 if __name__ == "__main__":
     for name, function in list(globals().items()):
         if name.startswith("test_"):
